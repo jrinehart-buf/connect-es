@@ -16,8 +16,10 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.7.0",
+    "@bufbuild/protovalidate": "^1.0.0",
     "@connectrpc/connect-node": "^2.1.0",
     "@connectrpc/connect-web": "^2.1.0",
+    "@connectrpc/validate": "0.1.0",
     "tsx": "^4.20.4"
   },
   "devDependencies": {

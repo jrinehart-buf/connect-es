@@ -22,28 +22,53 @@ const transport = createConnectTransport({ baseUrl: "/" });
 
 void (async () => {
   const client = createClient(ElizaService, transport);
+  let lastPrompt = "What is your name?"
 
-  print("What is your name?");
-  const name = await prompt();
-  print(`> ${name}`);
+  for (;;) {
+    print(lastPrompt);
+    const name = await prompt();
+    const readback = print(`> ${name}`);
 
-  for await (const res of client.introduce({ name })) {
-    print(res.sentence);
+    try {
+      for await (const res of client.introduce({ name })) {
+        lastPrompt = res.sentence.split("\n").pop() || ""
+        print(res.sentence);
+      }
+      break;
+    } catch (error) {
+      readback.remove();
+      printError(`Failed to introduce: ${error}`);
+    }
   }
 
   for (;;) {
     const sentence = await prompt();
-    print(`> ${sentence}`);
-    const res = await client.say({ sentence });
-    print(res.sentence);
+    const readback = print(`> ${sentence}`);
+    
+    try {
+      const res = await client.say({ sentence });
+      print(res.sentence);
+    } catch (error) {
+      readback.remove();
+      printError(`Failed to say: ${error}`);
+      print(lastPrompt);
+    }
   }
 })();
 
-function print(text: string): void {
+function print(text: string): HTMLParagraphElement {
   const p = document.createElement("p");
   p.innerText = text;
   p.scrollIntoView();
   document.querySelector<HTMLElement>("#root")?.append(p);
+  return p;
+}
+
+function printError(text: string): HTMLParagraphElement {
+  const p = print(text)
+  p.style.color = "red";
+  p.style.fontWeight = "bold";
+  return p;
 }
 
 function prompt(): Promise<string> {
@@ -53,7 +78,7 @@ function prompt(): Promise<string> {
   input.focus();
   return new Promise<string>((resolve) => {
     input.onkeyup = (ev) => {
-      if (ev.key == "Enter" && input.value.length > 0) {
+      if (ev.key == "Enter") {
         input.remove();
         input.onkeyup = null;
         resolve(input.value);

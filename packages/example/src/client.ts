@@ -43,15 +43,26 @@ const transport = createConnectTransport({
 void (async () => {
   const client = createClient(ElizaService, transport);
 
-  const name = await rl.question("What is your name?\n> ");
+  for (;;) {
+      const name = await rl.question("What is your name?\n> ");
 
-  for await (const res of client.introduce({ name })) {
-    rl.write(res.sentence + "\n");
+      try {
+          for await (const res of client.introduce({ name })) {
+              rl.write(res.sentence + "\n");
+          }
+          break;
+      } catch (err) {
+          rl.write(`failed to introduce: ${err instanceof Error ? err : "unknown" }\n`);
+      }
   }
 
   for (;;) {
-    const sentence = await rl.question("> ");
-    const res = await client.say({ sentence });
-    rl.write(res.sentence + "\n");
+      const sentence = await rl.question("> ");
+      try {
+          const res = await client.say({ sentence });
+          rl.write(res.sentence + "\n");
+      } catch (err) {
+          rl.write(`failed to say: ${err instanceof Error ? err : "unknown" }\n`);
+      }
   }
 })();

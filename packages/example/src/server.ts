@@ -14,6 +14,7 @@
 
 import type { ConnectRouter } from "@connectrpc/connect";
 import { connectNodeAdapter } from "@connectrpc/connect-node";
+import { createValidateInterceptor } from "@connectrpc/validate";
 import { ElizaService } from "./gen/eliza_pb.js";
 import type {
   SayRequest,
@@ -30,7 +31,7 @@ function routes(router: ConnectRouter) {
   router.service(ElizaService, {
     say(req: SayRequest) {
       return {
-        sentence: `You said ${req.sentence}`,
+        sentence: `You said "${req.sentence}"`,
       };
     },
     async *introduce(req: IntroduceRequest) {
@@ -59,6 +60,7 @@ function routes(router: ConnectRouter) {
 
 // The adapter turns our RPC routes into as Node.js request handler.
 const handler = connectNodeAdapter({
+  interceptors: [createValidateInterceptor()],
   routes,
   // If none of the RPC routes match, this handler is called.
   // We serve our web interface here:
